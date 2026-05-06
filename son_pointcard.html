@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚒 プリンスセオ ポイントカード</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #e53935;
+    --red-light: #ffcdd2;
+    --orange: #ff6f00;
+    --yellow: #ffd600;
+    --blue: #1565c0;
+    --blue-light: #bbdefb;
+    --green: #2e7d32;
+    --dark: #1a1a2e;
+    --road: #37474f;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(21,101,192,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: linear-gradient(180deg, #e3f0ff 0%, #f5f5f5 60%, #e8f5e9 100%);
+    min-height: 100vh;
+    padding: 16px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 道路背景 */
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    background: var(--road);
+    z-index: 0;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    bottom: 21px;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--yellow) 0px, var(--yellow) 36px, transparent 36px, transparent 72px);
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+    padding-bottom: 60px;
+  }
+
+  /* ヘッダー */
+  header {
+    text-align: center;
+    padding: 20px 16px 12px;
+    background: linear-gradient(135deg, var(--blue), #0d47a1);
+    border-radius: 24px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 20px rgba(21,101,192,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '🚨';
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    font-size: 1.4rem;
+    animation: flash 1s ease-in-out infinite;
+  }
+
+  header::after {
+    content: '🚨';
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 1.4rem;
+    animation: flash 1s ease-in-out infinite 0.5s;
+  }
+
+  @keyframes flash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .title-deco {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--yellow);
+    line-height: 1.3;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    letter-spacing: 0.03em;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.85);
+    margin-top: 4px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  /* プログレスバー */
+  .progress-section {
+    background: white;
+    border-radius: 20px;
+    padding: 18px 20px;
+    margin: 12px 0;
+    box-shadow: var(--shadow);
+    border: 3px solid var(--blue-light);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-section::before {
+    content: '🚧';
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    font-size: 1.8rem;
+    opacity: 0.25;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label span {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #555;
+  }
+
+  .progress-count {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--blue);
+  }
+
+  .progress-bar-bg {
+    background: var(--blue-light);
+    border-radius: 100px;
+    height: 22px;
+    overflow: hidden;
+    border: 2px solid var(--blue-light);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--blue), var(--red), var(--orange));
+    transition: width 0.6s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+  }
+
+  .progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* メダル一覧 */
+  .medals-section {
+    background: white;
+    border-radius: 20px;
+    padding: 18px 14px;
+    margin: 12px 0;
+    box-shadow: var(--shadow);
+    border: 3px solid var(--blue-light);
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 900;
+    color: var(--blue);
+    margin-bottom: 12px;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  .medals-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .medal-slot {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    border: 3px dashed var(--blue-light);
+    background: #f5f9ff;
+    transition: all 0.3s ease;
+  }
+
+  .medal-slot.earned {
+    border: 3px solid var(--yellow);
+    background: linear-gradient(135deg, #fff9e6, #f0f7ff);
+    box-shadow: 0 2px 12px rgba(255,214,0,0.35);
+    animation: medalPop 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  @keyframes medalPop {
+    0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  /* タスクカード */
+  .tasks-section { margin: 12px 0; }
+
+  .task-card {
+    background: white;
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    box-shadow: var(--shadow);
+    border: 3px solid var(--blue-light);
+    border-left: 6px solid var(--red);
+    transition: transform 0.15s;
+  }
+
+  .task-card:nth-child(2n) { border-left-color: var(--orange); }
+  .task-card:nth-child(3n) { border-left-color: var(--blue); }
+
+  .task-card:active { transform: scale(0.98); }
+
+  .task-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .task-icon { font-size: 1.5rem; }
+
+  .task-name {
+    font-size: 1rem;
+    font-weight: 900;
+    color: #333;
+    flex: 1;
+  }
+
+  .task-count-badge {
+    background: linear-gradient(135deg, var(--blue), #1976d2);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  .task-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn-add {
+    flex: 1;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(229,57,53,0.3);
+  }
+
+  .btn-add:active {
+    transform: scale(0.95);
+  }
+
+  .btn-remove {
+    background: #f5f9ff;
+    color: var(--blue);
+    border: 2px solid var(--blue-light);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-remove:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .btn-remove:not(:disabled):active { transform: scale(0.95); }
+
+  /* リセット */
+  .reset-section {
+    text-align: center;
+    margin: 20px 0 32px;
+  }
+
+  .btn-reset {
+    background: white;
+    color: #bbb;
+    border: 2px solid #e0e0e0;
+    border-radius: 100px;
+    padding: 10px 24px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* おめでとうオーバーレイ */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(21,101,192,0.15);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overlay.show { display: flex; }
+
+  .congrats-box {
+    background: white;
+    border-radius: 28px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 8px 48px rgba(21,101,192,0.3);
+    border: 4px solid var(--blue);
+    max-width: 320px;
+    width: 90%;
+    position: relative;
+    z-index: 101;
+    animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .congrats-cars {
+    font-size: 2.8rem;
+    margin-bottom: 8px;
+    animation: carRow 0.8s ease-out;
+  }
+
+  @keyframes carRow {
+    0% { transform: translateX(-80px); opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+
+  .congrats-title {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--blue);
+    margin-bottom: 8px;
+  }
+
+  .congrats-sub {
+    font-size: 0.9rem;
+    color: #777;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .btn-close {
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(229,57,53,0.35);
+  }
+
+  /* 車パーティクル */
+  .car-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 99;
+    font-size: 1.8rem;
+    animation: carDrive linear forwards;
+  }
+
+  @keyframes carDrive {
+    0% { transform: translateX(-10vw); opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateX(110vw); opacity: 0; }
+  }
+
+  /* サイレン点灯 */
+  .siren-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 98;
+    animation: sirenBg 0.5s ease-in-out 3;
+  }
+
+  @keyframes sirenBg {
+    0%, 100% { background: transparent; }
+    50% { background: rgba(229,57,53,0.08); }
+  }
+
+  .floating-deco {
+    position: fixed;
+    font-size: 1.5rem;
+    opacity: 0.1;
+    pointer-events: none;
+    animation: floatDeco 7s ease-in-out infinite;
+    z-index: 0;
+  }
+
+  @keyframes floatDeco {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="floating-deco" style="top:10%;left:3%;animation-delay:0s">🚒</div>
+<div class="floating-deco" style="top:25%;right:4%;animation-delay:1.5s">🚑</div>
+<div class="floating-deco" style="top:50%;left:2%;animation-delay:0.8s">🚓</div>
+<div class="floating-deco" style="bottom:20%;right:5%;animation-delay:2s">🚜</div>
+
+<div class="container">
+  <header>
+    <div class="title-deco">🚒 プリンスセオ<br>ポイントカード 🚑</div>
+    <div class="subtitle">⭐ 5ポイントでプレゼント！ ⭐</div>
+  </header>
+
+  <!-- プログレス -->
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>🏆 ためたポイント</span>
+      <div><span class="progress-count" id="totalPoints">0</span><span style="font-size:1rem;color:#aaa"> / 5</span></div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- メダル -->
+  <div class="medals-section">
+    <div class="section-title">🥇 あつめたメダル</div>
+    <div class="medals-grid" id="medalsGrid"></div>
+  </div>
+
+  <!-- タスク -->
+  <div class="tasks-section" id="tasksSection"></div>
+
+  <div class="reset-section">
+    <button class="btn-reset" onclick="confirmReset()">リセット</button>
+  </div>
+</div>
+
+<!-- おめでとうオーバーレイ -->
+<div class="overlay" id="overlay">
+  <div class="congrats-box">
+    <div class="congrats-cars">🚑🚒🚓</div>
+    <div class="congrats-title">しゅつどう！</div>
+    <div class="congrats-sub">5ポイントたまったよ！🎉<br>プレゼントをもらおう！🏆</div>
+    <button class="btn-close" onclick="closeOverlay()">やったー！🚒</button>
+  </div>
+</div>
+
+<script>
+// ---- データ定義 ----
+const TASKS = [
+  { id: 'gohan',     name: 'ご飯完食',    icon: '🍚' },
+  { id: 'ohirune',   name: 'お昼寝',      icon: '😴' },
+  { id: 'okataduke', name: 'お片付け',    icon: '🧹' },
+  { id: 'sentaku',   name: '洗濯たたみ',  icon: '👕' },
+  { id: 'nakaYoshi', name: '姉弟仲良し',  icon: '🤝' },
+  { id: 'youtube',   name: 'YouTube我慢', icon: '📵' },
+];
+
+const MEDAL_ICONS = ['🚑', '🚒', '🚜', '🚓', '🚃'];
+const MAX_POINTS = 5;
+const STORAGE_KEY = 'son_pointcard_v2';
+
+// ---- 状態管理 ----
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { counts: {}, medals: [] };
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+if (!state.counts) state.counts = {};
+if (!state.medals) state.medals = [];
+
+// ---- 描画 ----
+function getCurrentCyclePoints() {
+  return state.medals.length % MAX_POINTS;
+}
+
+function render() {
+  const cyclePoints = getCurrentCyclePoints();
+
+  // プログレス
+  document.getElementById('totalPoints').textContent = cyclePoints;
+  document.getElementById('progressBar').style.width = (cyclePoints / MAX_POINTS * 100) + '%';
+
+  // メダルスロット
+  const grid = document.getElementById('medalsGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < MAX_POINTS; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'medal-slot';
+    if (i < cyclePoints) {
+      slot.classList.add('earned');
+      slot.textContent = MEDAL_ICONS[i];
+    }
+    grid.appendChild(slot);
+  }
+
+  // タスクカード
+  const section = document.getElementById('tasksSection');
+  section.innerHTML = '';
+  TASKS.forEach(task => {
+    const count = state.counts[task.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'task-card';
+    card.innerHTML = `
+      <div class="task-header">
+        <span class="task-icon">${task.icon}</span>
+        <span class="task-name">${task.name}</span>
+        <span class="task-count-badge">×${count}</span>
+      </div>
+      <div class="task-buttons">
+        <button class="btn-add" onclick="addPoint('${task.id}')">＋ ポイントゲット！</button>
+        <button class="btn-remove" onclick="removePoint('${task.id}')" ${count === 0 ? 'disabled' : ''}>やり直し</button>
+      </div>
+    `;
+    section.appendChild(card);
+  });
+}
+
+// ---- アクション ----
+function addPoint(taskId) {
+  state.counts[taskId] = (state.counts[taskId] || 0) + 1;
+  const cycleIdx = state.medals.length % MAX_POINTS;
+  state.medals.push({ taskId, medalIcon: MEDAL_ICONS[cycleIdx] });
+  saveState(state);
+  render();
+
+  if (state.medals.length % MAX_POINTS === 0) {
+    setTimeout(() => launchCelebration(), 300);
+  }
+}
+
+function removePoint(taskId) {
+  if ((state.counts[taskId] || 0) <= 0) return;
+  const idx = [...state.medals].reverse().findIndex(m => m.taskId === taskId);
+  if (idx !== -1) {
+    state.medals.splice(state.medals.length - 1 - idx, 1);
+  }
+  state.counts[taskId]--;
+  saveState(state);
+  render();
+}
+
+function confirmReset() {
+  if (confirm('リセットしますか？')) {
+    state = { counts: {}, medals: [] };
+    saveState(state);
+    render();
+  }
+}
+
+// ---- 出動エフェクト ----
+const CARS = ['🚑', '🚒', '🚓'];
+
+function launchCelebration() {
+  document.getElementById('overlay').classList.add('show');
+
+  // サイレンフラッシュ
+  const flash = document.createElement('div');
+  flash.className = 'siren-flash';
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 2000);
+
+  // 車が走る
+  for (let i = 0; i < 9; i++) {
+    setTimeout(() => spawnCar(i), i * 350);
+  }
+}
+
+function spawnCar(idx) {
+  const car = document.createElement('div');
+  car.className = 'car-particle';
+  car.textContent = CARS[idx % CARS.length];
+  const topPct = 15 + Math.random() * 60;
+  car.style.top = topPct + 'vh';
+  const dur = 1.8 + Math.random() * 0.8;
+  car.style.animationDuration = dur + 's';
+  document.body.appendChild(car);
+  setTimeout(() => car.remove(), dur * 1000 + 100);
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ---- 初期化 ----
+render();
+</script>
+</body>
+</html>
